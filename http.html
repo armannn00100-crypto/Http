@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FTTH Customer Tracker</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background:
+        radial-gradient(circle at 15% 10%, rgba(56,189,248,0.18), transparent 40%),
+        radial-gradient(circle at 85% 90%, rgba(16,185,129,0.16), transparent 40%),
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px),
+        #040b16;
+      background-size: auto, auto, 24px 24px, 24px 24px, auto;
+      background-attachment: fixed;
+      color: #f1f5f9;
+      min-height: 100vh;
+      padding: 12px 10px 96px;
+    }
+    .glass {
+      background: rgba(13, 25, 43, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 16px;
+    }
+    .btn { background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.16); color: #fff; padding: 7px 12px; border-radius: 9px; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+    .btn-p { background: #38bdf8; color: #041320; border: none; }
+    .btn-g { background: rgba(52,211,153,0.18); color: #34d399; border-color: rgba(52,211,153,0.38); }
+    .btn-d { background: rgba(248,113,113,0.18); color: #f87171; border-color: rgba(248,113,113,0.38); }
+    input, select { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.15); background: #040b16; color: #fff; font-size: 14px; outline: none; }
+    label { display: block; font-size: 11px; color: #94a3b8; margin: 10px 0 4px; }
+
+    /* Auth Screen */
+    #authScreen { max-width: 390px; margin: 60px auto; padding: 22px; }
+    #authScreen h1 { font-size: 20px; color: #7dd3fc; margin-bottom: 4px; }
+    #authScreen p { font-size: 12px; color: #94a3b8; margin-bottom: 14px; }
+    .auth-err { color: #f87171; font-size: 12px; margin-top: 8px; min-height: 16px; }
+
+    /* App Screen */
+    #appScreen { display: none; max-width: 720px; margin: 0 auto; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    h2.pt { font-size: 17px; color: #7dd3fc; }
+    .st { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat { padding: 10px; text-align: center; border-radius: 13px; }
+    .stat .num { font-size: 18px; font-weight: 800; color: #fff; }
+    .stat .lbl { font-size: 10px; color: #94a3b8; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    .toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
+    .toolbar input { flex: 1; background: rgba(0,0,0,0.35); font-size: 13px; padding: 9px 11px; }
+    .toolbar select { width: 110px; background: rgba(0,0,0,0.35); font-size: 12px; padding: 9px 8px; }
+
+    .list { display: flex; flex-direction: column; gap: 10px; }
+    .card { padding: 13px; border-radius: 14px; border-left: 4px solid var(--wire, #38bdf8); }
+    .card.Down { border-left-color: #f87171; }
+    .c-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .c-name { font-size: 15px; font-weight: 700; color: #f8fafc; }
+    .c-id { font-size: 11px; color: #7dd3fc; font-weight: 600; margin-top: 2px; }
+    .badge { font-size: 10px; padding: 3px 8px; border-radius: 99px; font-weight: 700; background: rgba(52,211,153,0.2); color: #34d399; white-space: nowrap; }
+    .badge-Down { background: rgba(248,113,113,0.22); color: #f87171; }
+    .badge-Pending { background: rgba(250,204,21,0.2); color: #facc15; }
+
+    .c-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin-top: 9px; font-size: 12px; color: #cbd5e1; }
+    .wire-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+    .c-note { font-size: 11px; color: #94a3b8; margin-top: 7px; padding-top: 7px; border-top: 1px solid rgba(255,255,255,0.08); }
+    .c-acts { display: flex; gap: 6px; margin-top: 10px; }
+    .c-acts .btn { flex: 1; padding: 6px 8px; font-size: 12px; }
+
+    .empty { text-align: center; padding: 32px 14px; color: #94a3b8; font-size: 13px; }
+    .fab { position: fixed; bottom: 16px; right: 14px; background: #38bdf8; color: #041320; border: none; padding: 12px 18px; border-radius: 99px; font-size: 13px; font-weight: 800; box-shadow: 0 8px 24px rgba(56,189,248,0.4); cursor: pointer; z-index: 20; }
+
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(5px); padding: 14px; overflow-y: auto; z-index: 50; }
+    .modal.open { display: block; }
+    .mbox { background: rgba(10, 20, 36, 0.97); border: 1px solid rgba(255,255,255,0.18); border-radius: 16px; padding: 16px; max-width: 440px; margin: 16px auto; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  </style>
+</head>
+<body>
+
+  <!-- Login / Sign Up Screen -->
+  <div class="glass" id="authScreen">
+    <h1>📋 FTTH Customer Tracker</h1>
+    <p>Apna alag customer data save karne ke liye login ya account banayein.</p>
+    <label>Email</label>
+    <input type="email" id="email" placeholder="aapka@email.com" />
+    <label>Password</label>
+    <input type="password" id="pass" placeholder="Kam se kam 6 akshar" />
+    <div class="auth-err" id="authErr"></div>
+    <div class="grid" style="margin-top:12px;">
+      <button class="btn btn-p" onclick="login()">Login</button>
+      <button class="btn" onclick="signup()">Create Account</button>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="appScreen">
+    <div class="top">
+      <div>
+        <h2 class="pt">Customer Tracker</h2>
+        <div class="st" id="st">🟢 Cloud Live</div>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <a class="btn" href="map.html">🖧 Map</a>
+        <button class="btn btn-d" onclick="logout()">Logout</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="glass stat">
+        <div class="num" id="sTotal">0</div>
+        <div class="lbl">Total</div>
+      </div>
+      <div class="glass stat">
+        <div class="num" style="color:#34d399;" id="sActive">0</div>
+        <div class="lbl">Active</div>
+      </div>
+      <div class="glass stat">
+        <div class="num" style="color:#f87171;" id="sDown">0</div>
+        <div class="lbl">Down</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <input id="q" placeholder="Search name, ID, phone, JC..." oninput="render()" />
+      <select id="fStatus" onchange="render()">
+        <option value="">All</option>
+        <option value="Active">Active</option>
+        <option value="Down">Down</option>
+        <option value="Pending">Pending</option>
+      </select>
+    </div>
+
+    <div class="list" id="list"></div>
+    <button class="fab" onclick="openForm('')">+ Add Customer</button>
+  </div>
+
+  <!-- Add / Edit Modal -->
+  <div class="modal" id="m">
+    <div class="mbox">
+      <h2 id="mt" style="font-size:16px; color:#7dd3fc;">Add Customer</h2>
+      <form onsubmit="saveCust(event)">
+        <input type="hidden" id="cid" />
+        <div class="grid">
+          <div>
+            <label>Customer ID *</label>
+            <input required id="custId" placeholder="e.g. EX-1024" />
+          </div>
+          <div>
+            <label>Status</label>
+            <select id="status">
+              <option value="Active">Active</option>
+              <option value="Down">Down</option>
+              <option value="Pending">Pending</option>
+            </select>
+          </div>
+        </div>
+        <label>Customer Name *</label>
+        <input required id="name" placeholder="e.g. Rahul Sharma" />
+        <div class="grid">
+          <div>
+            <label>Mobile No.</label>
+            <input id="phone" type="tel" placeholder="98XXXXXXXX" />
+          </div>
+          <div>
+            <label>Power (dBm)</label>
+            <input id="power" placeholder="-18.5" />
+          </div>
+          <div>
+            <label>JC / Splitter Box</label>
+            <input id="jcBox" placeholder="e.g. JC-01 (1:8)" />
+          </div>
+          <div>
+            <label>Fiber Color</label>
+            <select id="color">
+              <option>Blue</option><option>Orange</option><option>Green</option><option>Brown</option>
+              <option>Slate</option><option>White</option><option>Red</option><option>Black</option>
+              <option>Yellow</option><option>Violet</option><option>Rose</option><option>Aqua</option>
+            </select>
+          </div>
+        </div>
+        <label>Address / Pole / Flat No.</label>
+        <input id="address" placeholder="e.g. H.No. 12, Gali 4" />
+        <label>Note / Issue (Optional)</label>
+        <input id="note" placeholder="e.g. LOS blinking / Wire changed" />
+        <div class="grid" style="margin-top:14px;">
+          <button type="button" class="btn" onclick="closeM()">Cancel</button>
+          <button type="submit" class="btn btn-p" id="sbtn">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCGlNMrbWk4Diwu0Gb-VCdrgL-7jq5rY6g",
+      authDomain: "ftth-map-716fc.firebaseapp.com",
+      projectId: "ftth-map-716fc",
+      storageBucket: "ftth-map-716fc.firebasestorage.app",
+      messagingSenderId: "934106214101",
+      appId: "1:934106214101:web:4d86662750cdee2319bc5c",
+      measurementId: "G-L3V6DKYQFF"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let uid = null, unsub = null, customers = [];
+    const WIRE = { Blue:"#3b82f6", Orange:"#f97316", Green:"#22c55e", Brown:"#a16207", Slate:"#94a3b8", White:"#e2e8f0", Red:"#ef4444", Black:"#475569", Yellow:"#eab308", Violet:"#a855f7", Rose:"#f43f5e", Aqua:"#06b6d4" };
+
+    onAuthStateChanged(auth, user => {
+      if (user) {
+        uid = user.uid;
+        document.getElementById("authScreen").style.display = "none";
+        document.getElementById("appScreen").style.display = "block";
+        document.getElementById("st").textContent = "🟢 " + user.email;
+        if (unsub) unsub();
+        unsub = onSnapshot(collection(db, "users", uid, "customers"), snap => {
+          customers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          render();
+        });
+      } else {
+        uid = null; customers = [];
+        if (unsub) unsub();
+        document.getElementById("authScreen").style.display = "block";
+        document.getElementById("appScreen").style.display = "none";
+      }
+    });
+
+    window.login = async () => {
+      const e = document.getElementById("email").value.trim(), p = document.getElementById("pass").value;
+      document.getElementById("authErr").textContent = "";
+      try { await signInWithEmailAndPassword(auth, e, p); } catch (err) { document.getElementById("authErr").textContent = err.message; }
+    };
+    window.signup = async () => {
+      const e = document.getElementById("email").value.trim(), p = document.getElementById("pass").value;
+      document.getElementById("authErr").textContent = "";
+      try { await createUserWithEmailAndPassword(auth, e, p); } catch (err) { document.getElementById("authErr").textContent = err.message; }
+    };
+    window.logout = () => signOut(auth);
+
+    window.openForm = (editId = "") => {
+      document.getElementById("cid").value = editId;
+      const c = editId ? customers.find(x => x.id === editId) : null;
+      document.getElementById("mt").textContent = c ? "Edit " + c.name : "Add Customer";
+      document.getElementById("custId").value = c ? c.custId : "";
+      document.getElementById("name").value = c ? c.name : "";
+      document.getElementById("phone").value = c ? c.phone : "";
+      document.getElementById("power").value = c ? c.power : "";
+      document.getElementById("jcBox").value = c ? c.jcBox : "";
+      document.getElementById("color").value = c ? c.color : "Blue";
+      document.getElementById("status").value = c ? c.status : "Active";
+      document.getElementById("address").value = c ? c.address : "";
+      document.getElementById("note").value = c ? c.note : "";
+      document.getElementById("m").classList.add("open");
+    };
+    window.closeM = () => document.getElementById("m").classList.remove("open");
+
+    window.saveCust = async (e) => {
+      e.preventDefault();
+      if (!uid) return;
+      const btn = document.getElementById("sbtn");
+      btn.textContent = "Saving..."; btn.disabled = true;
+      const id = document.getElementById("cid").value || "c_" + Date.now();
+      const obj = {
+        custId: document.getElementById("custId").value.trim(),
+        name: document.getElementById("name").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        power: document.getElementById("power").value.trim(),
+        jcBox: document.getElementById("jcBox").value.trim(),
+        color: document.getElementById("color").value,
+        status: document.getElementById("status").value,
+        address: document.getElementById("address").value.trim(),
+        note: document.getElementById("note").value.trim(),
+        updatedAt: Date.now()
+      };
+      try {
+        await setDoc(doc(db, "users", uid, "customers", id), obj);
+        closeM();
+      } catch (err) {
+        alert("Save error: " + err.message);
+      }
+      btn.textContent = "Save"; btn.disabled = false;
+    };
+
+    window.delCust = async (id) => {
+      if (!confirm("Delete this customer?")) return;
+      await deleteDoc(doc(db, "users", uid, "customers", id));
+    };
+
+    function render() {
+      const q = document.getElementById("q").value.trim().toLowerCase();
+      const fs = document.getElementById("fStatus").value;
+
+      document.getElementById("sTotal").textContent = customers.length;
+      document.getElementById("sActive").textContent = customers.filter(c => c.status === "Active").length;
+      document.getElementById("sDown").textContent = customers.filter(c => c.status === "Down").length;
+
+      const filtered = customers
+        .filter(c => (!fs || c.status === fs) && (!q || JSON.stringify(c).toLowerCase().includes(q)))
+        .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+      if (!filtered.length) {
+        document.getElementById("list").innerHTML = `<div class="glass empty">Abhi koi customer nahi hai.<br/>Neeche <b>+ Add Customer</b> dabayein.</div>`;
+        return;
+      }
+
+      document.getElementById("list").innerHTML = filtered.map(c => {
+        const wireHex = WIRE[c.color] || "#38bdf8";
+        return `
+          <div class="glass card ${c.status}" style="--wire:${wireHex}">
+            <div class="c-head">
+              <div>
+                <div class="c-name">${c.name}</div>
+                <div class="c-id">ID: ${c.custId || "-"}</div>
+              </div>
+              <span class="badge badge-${c.status}">${c.status}</span>
+            </div>
+            <div class="c-meta">
+              <div>📦 ${c.jcBox || "-"}</div>
+              <div><span class="wire-dot" style="background:${wireHex}"></span>${c.color || "-"} ${c.power ? "• " + c.power + " dBm" : ""}</div>
+              <div>📞 ${c.phone || "-"}</div>
+              <div>📍 ${c.address || "-"}</div>
+            </div>
+            ${c.note ? `<div class="c-note">📝 ${c.note}</div>` : ""}
+            <div class="c-acts">
+              ${c.phone ? `<a class="btn btn-g" href="tel:${c.phone}">📞 Call</a>` : ""}
+              <button class="btn" onclick="openForm('${c.id}')">Edit</button>
+              <button class="btn btn-d" onclick="delCust('${c.id}')">Del</button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+  </script>
+</body>
+</html>
