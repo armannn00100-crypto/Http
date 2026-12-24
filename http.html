@@ -210,7 +210,7 @@
     <div class="glass auth-card">
       <div class="auth-logo">📡</div>
       <h1 id="authHeading">Welcome Back</h1>
-      <p id="authSub">Apne account mein login karke customers dekhein.</p>
+      <p id="authSub">Log into your account and see your customers..</p>
 
       <div class="auth-tabs">
         <button type="button" class="btn btn-p" id="tabLogin" onclick="setAuthMode('login')" style="padding:8px;">Login</button>
@@ -221,7 +221,7 @@
         <label>Email Address</label>
         <input type="email" id="email" required placeholder="aapka@email.com" />
         <label>Password</label>
-        <input type="password" id="pass" required placeholder="Kam se kam 6 akshar" />
+        <input type="password" id="pass" required placeholder="at least 6 letters" />
         <div class="auth-err" id="authErr"></div>
         <button type="submit" class="btn btn-p" id="authSubmitBtn" style="width:100%; margin-top:14px; padding:12px;">Login</button>
       </form>
@@ -240,11 +240,7 @@
 
     <!-- PAGE 1: HOME -->
     <div class="page active" id="page-home">
-      <div class="hero-banner">
-        <div>
-          <h3>Namaste! 👋</h3>
-          <p>Aapka cloud customer data real-time sync mein hai.</p>
-        </div>
+      <div class="hero-banner"
         <button class="btn btn-p" onclick="goAdd()">+ Add</button>
       </div>
 
