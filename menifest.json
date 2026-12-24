@@ -1,7 +1,8 @@
 {
   "name": "FTTH Customer Tracker",
   "short_name": "FTTH App",
-  "start_url": "./http.html",
+  "start_url": "/Http/http.html",
+  "scope": "/Http/",
   "display": "standalone",
   "background_color": "#f1f5f9",
   "theme_color": "#0284c7",
@@ -14,7 +15,8 @@
     {
       "src": "icon.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
