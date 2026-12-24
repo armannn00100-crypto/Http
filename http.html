@@ -451,8 +451,14 @@
       document.getElementById("nav-" + tab).classList.add("active");
       document.getElementById("pageHeader").textContent = TITLES[tab];
       window.scrollTo({ top: 0, behavior: "smooth" });
+            if (location.hash !== "#" + tab) history.pushState({ tab }, "", "#" + tab);
+      
     };
-
+    window.addEventListener("popstate", () => {
+      const t = location.hash.replace("#", "") || "home";
+      if (TITLES[t]) window.switchTab(t);
+    });
+    
     window.goAdd = () => {
       document.getElementById("cid").value = "";
       document.getElementById("formTitle").textContent = "Add New Customer";
