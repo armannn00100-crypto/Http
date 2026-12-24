@@ -444,19 +444,19 @@
       btn.textContent = authMode === "login" ? "Login" : "Create Account";
     };
 
-    window.switchTab = (tab) => {
+        window.switchTab = (tab, skipHash) => {
       document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
       document.getElementById("page-" + tab).classList.add("active");
       document.getElementById("nav-" + tab).classList.add("active");
       document.getElementById("pageHeader").textContent = TITLES[tab];
       window.scrollTo({ top: 0, behavior: "smooth" });
-            if (location.hash !== "#" + tab) history.pushState({ tab }, "", "#" + tab);
+              if (!skipHash && location.hash !== "#" + tab) history.pushState({ tab }, "", "#" + tab);
       
     };
     window.addEventListener("popstate", () => {
       const t = location.hash.replace("#", "") || "home";
-      if (TITLES[t]) window.switchTab(t);
+      if (TITLES[t]) window.switchTab(t, true);
     });
     
     window.goAdd = () => {
