@@ -632,7 +632,7 @@
       const recentEl = document.getElementById("recentList");
       recentEl.innerHTML = sorted.length
         ? sorted.slice(0, 3).map(cardHTML).join("")
-        : `<div class="glass empty">Abhi koi customer nahi hai.<br/>Neeche <b>+ Add</b> par tap karein.</div>`;
+        : `<div class="glass empty">there are no costumer yet.<br/>tap <b>+ Add</b> below.</div>`;
 
       const q = document.getElementById("q").value.trim().toLowerCase();
       const filtered = sorted.filter(c => !q || JSON.stringify(c).toLowerCase().includes(q));
