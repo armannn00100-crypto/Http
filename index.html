@@ -278,9 +278,8 @@
         <h2 id="pageHeader">Dashboard</h2>
         <div class="sub"><span class="dot-live"></span><span id="userEmailLabel">Cloud Live</span></div>
       </div>
-      <a class="btn" href="https://armannn00100-crypto.github.io/Map/map.html" style="padding:7px 12px; font-size:12px;">🖧 Map</a>
-    </div>
-
+      
+    
     <!-- PAGE 1: HOME -->
     <div class="page active" id="page-home">
       <div class="hero-banner"
@@ -321,7 +320,7 @@
     <div class="page" id="page-add">
       <div class="glass form-card">
         <h3 id="formTitle" style="font-size:17px; color:#0284c7; margin-bottom:4px;">Add New Customer</h3>
-        <p style="font-size:12px; color:var(--muted); margin-bottom:8px;">Details save karte hi cloud mein update ho jayengi.</p>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:8px;">Details will be updated in the cloud as soon as you save.</p>
         <form onsubmit="saveCust(event)">
           <input type="hidden" id="cid" />
           <div class="grid2">
@@ -369,7 +368,7 @@
       <div class="glass" style="padding:18px; margin-bottom:14px; text-align:center;">
         <div style="width:58px; height:58px; border-radius:50%; background:linear-gradient(135deg,#0284c7,#10b981); display:inline-flex; align-items:center; justify-content:center; font-size:26px; margin-bottom:10px; color:#fff;">👤</div>
         <div style="font-size:16px; font-weight:700;" id="profileEmail">user@email.com</div>
-        <div style="font-size:11px; color:var(--accent2); margin-top:4px; font-weight:600;">Firebase Cloud Sync Active</div>
+        <div style="font-size:11px; color:var(--accent2); margin-top:4px; font-weight:600;"> Sync Active</div>
       </div>
 
       <a class="glass menu-item" href="https://armannn00100-crypto.github.io/Map/map.html">
@@ -470,11 +469,11 @@
         }
       } catch (err) {
         if (err.code === "auth/invalid-credential" || err.code === "auth/wrong-password") {
-          errBox.textContent = "Email ya password galat hai. Sahi password daalein.";
+          errBox.textContent = "the email or password is incorrect.please enter the correct password";
         } else if (err.code === "auth/user-not-found") {
-          errBox.textContent = "Ye email registered nahi hai. Pehle 'Register' tab se account banayein.";
-        } else if (err.code === "auth/weak-password") {
-          errBox.textContent = "Password kam se kam 6 akshar ka hona chahiye.";
+          errBox.textContent = "This email is not registered. First create an account from the 'Register' tab.";
+        } else if (err.code === "auth/weak-password") { 
+          errBox.textContent = "password atleast 6 letter long.";
         } else {
           errBox.textContent = err.message;
         }
