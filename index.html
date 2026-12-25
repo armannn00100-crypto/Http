@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FTTH Cloud Suite</title>
+  <link rel="manifest" href="/Http/manifest.json">
+  <meta name="theme-color" content="#0284c7">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --bg: #f1f5f9;
+      --glass: rgba(255, 255, 255, 0.80);
+      --border: rgba(15, 23, 42, 0.10);
+      --accent: #0284c7;
+      --accent2: #059669;
+      --danger: #dc2626;
+      --text: #0f172a;
+      --muted: #475569;
+    }
+    body {
+      background: url('bg.png') center / cover no-repeat fixed var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+    .btn {
+      background: rgba(15, 23, 42, 0.06);
+      border: 1px solid var(--border);
+      color: #0f172a;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-p { background: linear-gradient(135deg, #0284c7, #0ea5e9); color: #fff; border: none; font-weight: 700; }
+    .btn-g { background: rgba(5, 150, 105, 0.12); color: #059669; border-color: rgba(5, 150, 105, 0.30); }
+    .btn-d { background: rgba(220, 38, 38, 0.10); color: #dc2626; border-color: rgba(220, 38, 38, 0.25); }
+
+    input, select {
+      width: 100%;
+      padding: 12px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(15, 23, 42, 0.15);
+      background: rgba(255, 255, 255, 0.92);
+      color: #0f172a;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin: 12px 0 5px; letter-spacing: 0.3px; }
+
+    /* Auth Screen */
+    #authScreen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .auth-card { width: 100%; max-width: 390px; padding: 26px 22px; animation: fadeUp 0.4s ease; }
+    .auth-logo { width: 48px; height: 48px; border-radius: 14px; background: linear-gradient(135deg, rgba(2,132,199,0.18), rgba(16,185,129,0.18)); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 14px; }
+    .auth-card h1 { font-size: 22px; color: #0f172a; margin-bottom: 4px; }
+    .auth-card p { font-size: 13px; color: var(--muted); margin-bottom: 16px; line-height: 1.4; }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: rgba(15,23,42,0.06); padding: 5px; border-radius: 12px; margin-bottom: 12px; border: 1px solid var(--border); }
+    .auth-err { color: var(--danger); font-size: 12px; margin-top: 8px; min-height: 16px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* Main App Layout */
+    #appScreen { display: none; max-width: 680px; margin: 0 auto; padding: 14px 14px 96px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding: 4px 2px; }
+    .topbar h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; color: #0f172a; }
+    .topbar .sub { font-size: 12px; color: var(--accent2); margin-top: 2px; display: flex; align-items: center; gap: 6px; font-weight: 600; }
+    .dot-live { width: 8px; height: 8px; border-radius: 50%; background: var(--accent2); box-shadow: 0 0 8px var(--accent2); }
+
+    /* Pages & Smooth Slide Transition */
+    .page { display: none; width: 100%; }
+    .page.active { display: block; animation: slideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(18px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Dashboard */
+    .hero-banner {
+      padding: 18px;
+      margin-bottom: 14px;
+      background: linear-gradient(135deg, rgba(2,132,199,0.16), rgba(16,185,129,0.14));
+      border: 1px solid rgba(2,132,199,0.24);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .hero-banner h3 { font-size: 16px; color: #0f172a; margin-bottom: 3px; }
+    .hero-banner p { font-size: 12px; color: var(--muted); }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    .stat-card { padding: 14px 8px; text-align: center; }
+    .stat-card .lbl { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+    .stat-card .val { font-size: 24px; font-weight: 800; color: #0f172a; }
+
+    .sec-title { display: flex; justify-content: space-between; align-items: center; margin: 6px 2px 10px; }
+    .sec-title h4 { font-size: 14px; font-weight: 700; color: #0f172a; }
+    .sec-title span { font-size: 12px; font-weight: 600; color: var(--accent); cursor: pointer; }
+
+    /* Search & Lists */
+    .search-box { margin-bottom: 12px; }
+    .list { display: flex; flex-direction: column; gap: 10px; }
+    .empty { padding: 24px 16px; text-align: center; font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+    /* Customer Card */
+    .card { padding: 14px; border-left: 4px solid var(--wire, #0284c7); }
+    .c-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+    .c-name { font-size: 15px; font-weight: 700; color: #0f172a; }
+    .c-id { font-size: 11px; color: var(--muted); margin-top: 2px; font-weight: 600; }
+    .c-power { font-size: 11px; font-weight: 700; background: rgba(2,132,199,0.12); color: var(--accent); padding: 4px 8px; border-radius: 99px; white-space: nowrap; }
+    .c-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; font-size: 12px; color: #334155; margin-bottom: 8px; }
+    .wire-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; border: 1px solid rgba(15,23,42,0.2); vertical-align: middle; }
+    .c-note { font-size: 12px; color: var(--muted); background: rgba(15,23,42,0.04); padding: 8px 10px; border-radius: 10px; margin-bottom: 10px; }
+    .c-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+    .c-acts .btn { flex: 1; padding: 8px 10px; font-size: 12px; }
+
+    /* Form & Menu */
+    .form-card { padding: 18px 16px; }
+    .menu-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 16px;
+      margin-bottom: 10px;
+      text-decoration: none;
+      color: #0f172a;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .menu-item small { display: block; font-size: 11px; font-weight: 500; color: var(--muted); margin-top: 2px; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 652px;
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.10);
+      z-index: 50;
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      border-radius: 16px;
+      padding: 8px 4px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .nav-btn .ico { font-size: 18px; line-height: 1; }
+    .nav-btn.active { background: rgba(2, 132, 199, 0.12); color: var(--accent); }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 100;
+      transition: transform 0.25s ease;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.2);
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div id="toast"></div>
+
+  <!-- AUTH SCREEN -->
+  <div id="authScreen">
+    <div class="glass auth-card">
+      <div class="auth-logo">🌐</div>
+      <h1 id="authHeading">Welcome Back</h1>
+      <p id="authSub">Log in to your account and see your customers.</p>
+      <div class="auth-tabs">
+        <button type="button" class="btn" id="tabLogin" onclick="setAuthMode('login')">Login</button>
+        <button type="button" class="btn" id="tabSignup" onclick="setAuthMode('signup')">Register</button>
+      </div>
+      <form onsubmit="submitAuth(event)">
+        <label>Email Address</label>
+        <input type="email" id="email" required placeholder="name@email.com" />
+        <label>Password</label>
+        <input type="password" id="pass" required placeholder="Enter password" />
+        <div class="auth-err" id="authErr"></div>
+        <button type="submit" class="btn btn-p" id="authSubmitBtn" style="width:100%; margin-top:12px;">Login</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APP SCREEN -->
+  <div id="appScreen">
+    <div class="topbar">
+      <div>
+        <h2 id="pageHeader">Dashboard</h2>
+        <div class="sub"><span class="dot-live"></span><span id="userEmailLabel">user@email.com</span></div>
+      </div>
+    </div>
+
+    <!-- PAGE 1: HOME -->
+    <div class="page active" id="page-home">
+      <div class="glass hero-banner">
+        <div>
+          <h3>FTTH Cloud Suite</h3>
+          <p>Manage fiber customers, power levels &amp; JC boxes.</p>
+        </div>
+        <button type="button" class="btn btn-p" onclick="goAdd()">+ Add</button>
+      </div>
+
+      <div class="stats">
+        <div class="glass stat-card">
+          <div class="lbl">Customers</div>
+          <div class="val" id="sTotal">0</div>
+        </div>
+        <div class="glass stat-card">
+          <div class="lbl">JC Boxes</div>
+          <div class="val" style="color:var(--accent);" id="sBoxes">0</div>
+        </div>
+        <div class="glass stat-card">
+          <div class="lbl">This Month</div>
+          <div class="val" style="color:var(--accent2);" id="sMonth">0</div>
+        </div>
+      </div>
+
+      <div class="sec-title">
+        <h4>Recent Customers</h4>
+        <span onclick="switchTab('list')">View All &gt;</span>
+      </div>
+      <div class="list" id="recentList"></div>
+    </div>
+
+    <!-- PAGE 2: CUSTOMERS LIST -->
+    <div class="page" id="page-list">
+      <div class="search-box">
+        <input id="q" placeholder="Search name, ID, phone, JC, address..." oninput="renderLists()" />
+      </div>
+      <div class="list" id="fullList"></div>
+    </div>
+
+    <!-- PAGE 3: ADD / EDIT CUSTOMER -->
+    <div class="page" id="page-add">
+      <div class="glass form-card">
+        <h3 id="formTitle" style="font-size:17px; color:#0284c7; margin-bottom:4px;">Add New Customer</h3>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:8px;">Details will be updated in the cloud as soon as you save.</p>
+        <form onsubmit="saveCust(event)">
+          <input type="hidden" id="cid" />
+          <div class="grid2">
+            <div>
+              <label>Customer ID *</label>
+              <input required id="custId" placeholder="EX-1024" />
+            </div>
+            <div>
+              <label>Power (dBm)</label>
+              <input id="power" placeholder="-18.5" />
+            </div>
+          </div>
+          <label>Customer Name *</label>
+          <input required id="name" placeholder="e.g. Rahul Sharma" />
+          <div class="grid2">
+            <div>
+              <label>Mobile No.</label>
+              <input id="phone" type="tel" placeholder="98XXXXXXXX" />
+            </div>
+            <div>
+              <label>Fiber Color</label>
+              <select id="color">
+                <option>Blue</option><option>Orange</option><option>Green</option><option>Brown</option>
+                <option>Slate</option><option>White</option><option>Red</option><option>Black</option>
+                <option>Yellow</option><option>Violet</option><option>Rose</option><option>Aqua</option>
+              </select>
+            </div>
+          </div>
+          <label>JC / Splitter Box</label>
+          <input id="jcBox" placeholder="JC-01 (1:8)" />
+          <label>Address / Pole / House No.</label>
+          <input id="address" placeholder="e.g. H.No. 12, Street 4" />
+          <label>Note / Remark</label>
+          <input id="note" placeholder="e.g. Wire changed / pole detail" />
+          <div class="grid2" style="margin-top:16px;">
+            <button type="button" class="btn" onclick="switchTab('list')">Cancel</button>
+            <button type="submit" class="btn btn-p" id="sbtn">Save Customer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- PAGE 4: ACCOUNT -->
+    <div class="page" id="page-profile">
+      <div class="glass" style="padding:18px; margin-bottom:14px; text-align:center;">
+        <div style="width:58px; height:58px; border-radius:50%; background:linear-gradient(135deg,#0284c7,#10b981); display:inline-flex; align-items:center; justify-content:center; font-size:24px; color:#fff; margin-bottom:10px;">👤</div>
+        <div style="font-size:16px; font-weight:700;" id="profileEmail">user@email.com</div>
+        <div style="font-size:11px; color:var(--accent2); margin-top:4px; font-weight:600;">● Cloud Sync Active</div>
+      </div>
+
+      <a class="glass menu-item" href="https://armannn00100-crypto.github.io/Map/map.html">
+        <div>🗺️ Open Fiber Topology Map<small>OLT → JC → ONT connection viewer</small></div>
+        <span>&gt;</span>
+      </a>
+      <div class="glass menu-item" onclick="switchTab('list')">
+        <div>👥 All Customers<small>Search, edit, delete &amp; call customers</small></div>
+        <span>&gt;</span>
+      </div>
+      <div class="glass menu-item" onclick="logout()" style="border-color:rgba(220,38,38,0.28); color:#dc2626;">
+        <div>🚪 Logout<small>Sign out from this device</small></div>
+        <span>&gt;</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" id="bottomNav" style="display:none;">
+    <button class="nav-btn active" id="nav-home" onclick="switchTab('home')"><span class="ico">🏠</span>Home</button>
+    <button class="nav-btn" id="nav-list" onclick="switchTab('list')"><span class="ico">👥</span>Customers</button>
+    <button class="nav-btn" id="nav-add" onclick="goAdd()"><span class="ico">➕</span>Add</button>
+    <button class="nav-btn" id="nav-profile" onclick="switchTab('profile')"><span class="ico">⚙️</span>Account</button>
+  </nav>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCG1NMrbwk4DiwuOGb-VCdrgL-7jq5rY6g",
+      authDomain: "ftth-map-716fc.firebaseapp.com",
+      projectId: "ftth-map-716fc",
+      storageBucket: "ftth-map-716fc.firebasestorage.app",
+      messagingSenderId: "934106214101",
+      appId: "1:934106214101:web:4d86662750cdee2319bc5c",
+      measurementId: "G-L3V6DKYQFF"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let uid = null, unsub = null, customers = [], authMode = "login";
+    const WIRE = { Blue:"#2563eb", Orange:"#ea580c", Green:"#16a34a", Brown:"#92400e", Slate:"#64748b", White:"#cbd5e1", Red:"#dc2626", Black:"#0f172a", Yellow:"#eab308", Violet:"#9333ea", Rose:"#f43f5e", Aqua:"#06b6d4" };
+    const TITLES = { home: "Dashboard", list: "Customers", add: "Add / Edit Customer", profile: "Account" };
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    window.setAuthMode = (mode) => {
+      authMode = mode;
+      document.getElementById("authErr").textContent = "";
+      const isLogin = mode === "login";
+      const tl = document.getElementById("tabLogin");
+      const ts = document.getElementById("tabSignup");
+      tl.style.background = isLogin ? "linear-gradient(135deg, #0284c7, #0ea5e9)" : "transparent";
+      tl.style.color = isLogin ? "#fff" : "#475569";
+      tl.style.border = "none";
+      ts.style.background = !isLogin ? "linear-gradient(135deg, #0284c7, #0ea5e9)" : "transparent";
+      ts.style.color = !isLogin ? "#fff" : "#475569";
+      ts.style.border = "none";
+      document.getElementById("authHeading").textContent = isLogin ? "Welcome Back" : "Create Account";
+      document.getElementById("authSub").textContent = isLogin ? "Log in to your account and see your customers." : "Enter email and password to create a new account.";
+      document.getElementById("authSubmitBtn").textContent = isLogin ? "Login" : "Create Account";
+    };
+
+    window.submitAuth = async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("email").value.trim().toLowerCase();
+      const pass = document.getElementById("pass").value;
+      const errBox = document.getElementById("authErr");
+      const btn = document.getElementById("authSubmitBtn");
+      errBox.textContent = "";
+      btn.disabled = true;
+      btn.textContent = "Please wait...";
+
+      try {
+        if (authMode === "login") {
+          await signInWithEmailAndPassword(auth, email, pass);
+        } else {
+          try {
+            await createUserWithEmailAndPassword(auth, email, pass);
+          } catch (signupErr) {
+            if (signupErr.code === "auth/email-already-in-use") {
+              await signInWithEmailAndPassword(auth, email, pass);
+              showToast("Account already exists — logged in!");
+            } else {
+              throw signupErr;
+            }
+          }
+        }
+      } catch (err) {
+        if (err.code === "auth/invalid-credential" || err.code === "auth/wrong-password") {
+          errBox.textContent = "Email or password is incorrect. Please try again.";
+        } else if (err.code === "auth/user-not-found") {
+          errBox.textContent = "This email is not registered. Create an account from the 'Register' tab.";
+        } else if (err.code === "auth/weak-password") {
+          errBox.textContent = "Password must be at least 6 characters long.";
+        } else {
+          errBox.textContent = err.message;
+        }
+      }
+      btn.disabled = false;
+      btn.textContent = authMode === "login" ? "Login" : "Create Account";
+    };
+
+    window.switchTab = (tab, skipHash) => {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("page-" + tab).classList.add("active");
+      document.getElementById("nav-" + tab).classList.add("active");
+      document.getElementById("pageHeader").textContent = TITLES[tab];
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (!skipHash && location.hash !== "#" + tab) history.pushState({ tab }, "", "#" + tab);
+    };
+
+    window.addEventListener("popstate", () => {
+      const t = location.hash.replace("#", "") || "home";
+      if (TITLES[t]) window.switchTab(t, true);
+    });
+
+    window.goAdd = () => {
+      document.getElementById("cid").value = "";
+      document.getElementById("formTitle").textContent = "Add New Customer";
+      document.getElementById("custId").value = "";
+      document.getElementById("name").value = "";
+      document.getElementById("phone").value = "";
+      document.getElementById("power").value = "";
+      document.getElementById("jcBox").value = "";
+      document.getElementById("color").value = "Blue";
+      document.getElementById("address").value = "";
+      document.getElementById("note").value = "";
+      document.getElementById("sbtn").textContent = "Save Customer";
+      switchTab("add");
+    };
+
+    window.editCust = (id) => {
+      const c = customers.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById("cid").value = c.id;
+      document.getElementById("formTitle").textContent = "Edit " + (c.name || "Customer");
+      document.getElementById("custId").value = c.custId || "";
+      document.getElementById("name").value = c.name || "";
+      document.getElementById("phone").value = c.phone || "";
+      document.getElementById("power").value = c.power || "";
+      document.getElementById("jcBox").value = c.jcBox || "";
+      document.getElementById("color").value = c.color || "Blue";
+      document.getElementById("address").value = c.address || "";
+      document.getElementById("note").value = c.note || "";
+      document.getElementById("sbtn").textContent = "Update Customer";
+      switchTab("add");
+    };
+
+    onAuthStateChanged(auth, user => {
+      if (user) {
+        uid = user.uid;
+        document.getElementById("authScreen").style.display = "none";
+        document.getElementById("appScreen").style.display = "block";
+        document.getElementById("bottomNav").style.display = "grid";
+        document.getElementById("userEmailLabel").textContent = user.email;
+        document.getElementById("profileEmail").textContent = user.email;
+        if (unsub) unsub();
+        unsub = onSnapshot(collection(db, "users", uid, "customers"), snap => {
+          customers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderLists();
+        });
+      } else {
+        uid = null; customers = [];
+        if (unsub) unsub();
+        document.getElementById("authScreen").style.display = "flex";
+        document.getElementById("appScreen").style.display = "none";
+        document.getElementById("bottomNav").style.display = "none";
+        window.setAuthMode("login");
+      }
+    });
+
+    window.logout = () => signOut(auth);
+
+    window.saveCust = async (e) => {
+      e.preventDefault();
+      if (!uid) return;
+      const btn = document.getElementById("sbtn");
+      const oldText = btn.textContent;
+      const isEdit = !!document.getElementById("cid").value;
+      btn.textContent = "Saving..."; btn.disabled = true;
+      const id = document.getElementById("cid").value || "c_" + Date.now();
+      const obj = {
+        custId: document.getElementById("custId").value.trim(),
+        name: document.getElementById("name").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        power: document.getElementById("power").value.trim(),
+        jcBox: document.getElementById("jcBox").value.trim(),
+        color: document.getElementById("color").value,
+        address: document.getElementById("address").value.trim(),
+        note: document.getElementById("note").value.trim(),
+        updatedAt: Date.now()
+      };
+      try {
+        await setDoc(doc(db, "users", uid, "customers", id), obj);
+        showToast(isEdit ? "✓ Customer updated!" : "✓ Customer saved!");
+        switchTab("list");
+      } catch (err) {
+        alert("Save error: " + err.message);
+      }
+      btn.textContent = oldText; btn.disabled = false;
+    };
+
+    window.delCust = async (id) => {
+      if (!confirm("Delete this customer?")) return;
+      await deleteDoc(doc(db, "users", uid, "customers", id));
+      showToast("Customer deleted");
+    };
+
+    function cardHTML(c) {
+      const wireHex = WIRE[c.color] || "#0284c7";
+      return `
+        <div class="glass card" style="--wire:${wireHex}">
+          <div class="c-head">
+            <div>
+              <div class="c-name">${c.name || "-"}</div>
+              <div class="c-id">ID: ${c.custId || "-"}</div>
+            </div>
+            ${c.power ? `<span class="c-power">${c.power} dBm</span>` : ""}
+          </div>
+          <div class="c-meta">
+            <div>📦 ${c.jcBox || "-"}</div>
+            <div><span class="wire-dot" style="background:${wireHex}"></span>${c.color || "-"}</div>
+            <div>📞 ${c.phone || "-"}</div>
+            <div>📍 ${c.address || "-"}</div>
+          </div>
+          ${c.note ? `<div class="c-note">📝 ${c.note}</div>` : ""}
+          <div class="c-acts">
+            ${c.phone ? `<a class="btn btn-g" href="tel:${c.phone}">📞 Call</a>` : ""}
+            <button class="btn" onclick="editCust('${c.id}')">✏️ Edit</button>
+            <button class="btn btn-d" onclick="delCust('${c.id}')">🗑️ Del</button>
+          </div>
+        </div>`;
+    }
+
+    window.renderLists = () => {
+      document.getElementById("sTotal").textContent = customers.length;
+      const uniqueBoxes = new Set(customers.map(c => (c.jcBox || "").trim().toLowerCase()).filter(Boolean));
+      document.getElementById("sBoxes").textContent = uniqueBoxes.size;
+      const now = new Date();
+      const thisMonthCount = customers.filter(c => {
+        if (!c.updatedAt) return false;
+        const d = new Date(c.updatedAt);
+        return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+      }).length;
+      document.getElementById("sMonth").textContent = thisMonthCount;
+
+      const sorted = [...customers].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+      const recentEl = document.getElementById("recentList");
+      recentEl.innerHTML = sorted.length
+        ? sorted.slice(0, 3).map(cardHTML).join("")
+        : `<div class="glass empty">No customers yet.<br/>Tap <b>+ Add</b> below to add your first customer.</div>`;
+
+      const q = document.getElementById("q").value.trim().toLowerCase();
+      const filtered = sorted.filter(c => !q || JSON.stringify(c).toLowerCase().includes(q));
+
+      document.getElementById("fullList").innerHTML = filtered.length
+        ? filtered.map(cardHTML).join("")
+        : `<div class="glass empty">No matching customer found.</div>`;
+    };
+  </script>
+  <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>
